@@ -1,0 +1,159 @@
+# API Contract: ROS 2 Educational Module Interface
+
+## Overview
+This API contract defines the interface for a potential web-based tool that could complement the ROS 2 educational module, allowing users to interact with ROS 2 systems through a web interface.
+
+## API Version
+Version: 1.0
+
+## Base URL
+`https://api.ros2-educational-module.com/v1`
+
+## Authentication
+All endpoints require authentication via Bearer token:
+```
+Authorization: Bearer {token}
+```
+
+## Endpoints
+
+### 1. Get Chapter Content
+**GET** `/chapters/{chapter_id}`
+
+Retrieve the content for a specific chapter in the educational module.
+
+#### Parameters
+- `chapter_id` (path, required): ID of the chapter (1-5)
+
+#### Response
+```json
+{
+  "id": "1",
+  "title": "ROS 2 as the Robotic Nervous System",
+  "content": "Markdown content for the chapter...",
+  "learning_outcomes": [
+    "Explain ROS 2 architecture and purpose",
+    "Understand middleware role in connecting AI to robots"
+  ],
+  "code_examples": [
+    {
+      "title": "Simple ROS 2 Node",
+      "language": "python",
+      "code": "import rclpy...",
+      "description": "Basic ROS 2 node example"
+    }
+  ],
+  "diagrams": [
+    {
+      "title": "ROS 2 Architecture",
+      "type": "mermaid",
+      "content": "graph TD..."
+    }
+  ]
+}
+```
+
+### 2. Submit Code Example
+**POST** `/examples/validate`
+
+Submit a ROS 2 code example for validation against best practices.
+
+#### Request Body
+```json
+{
+  "code": "import rclpy...",
+  "language": "python",
+  "chapter_id": "3",
+  "example_type": "publisher"
+}
+```
+
+#### Response
+```json
+{
+  "valid": true,
+  "issues": [],
+  "suggestions": ["Consider adding error handling..."],
+  "compliance_score": 95
+}
+```
+
+### 3. Get ROS 2 Node Status
+**GET** `/ros2/nodes`
+
+Retrieve status information for ROS 2 nodes in the system.
+
+#### Response
+```json
+{
+  "nodes": [
+    {
+      "name": "minimal_publisher",
+      "namespace": "/",
+      "status": "active",
+      "publishers": [
+        {
+          "topic": "/topic",
+          "type": "std_msgs/msg/String",
+          "qos": "default"
+        }
+      ],
+      "subscribers": [],
+      "services": []
+    }
+  ]
+}
+```
+
+### 4. Execute Example in Simulator
+**POST** `/simulator/execute`
+
+Execute a ROS 2 code example in a simulated environment.
+
+#### Request Body
+```json
+{
+  "code": "import rclpy...",
+  "robot_model": "humanoid_simple",
+  "simulation_time": 30,
+  "expected_behavior": "publish messages to /topic"
+}
+```
+
+#### Response
+```json
+{
+  "execution_id": "exec_12345",
+  "status": "running",
+  "simulation_log": "Node started...",
+  "results": {
+    "success": true,
+    "metrics": {
+      "execution_time": 2.5,
+      "messages_published": 10,
+      "errors": 0
+    }
+  }
+}
+```
+
+## Error Responses
+
+All error responses follow this format:
+```json
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Description of the error",
+    "details": "Additional details about the error"
+  }
+}
+```
+
+## Common HTTP Status Codes
+- `200`: Success
+- `201`: Created
+- `400`: Bad Request
+- `401`: Unauthorized
+- `404`: Not Found
+- `500`: Internal Server Error
